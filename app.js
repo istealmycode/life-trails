@@ -335,7 +335,12 @@ function sleep(ms) {
 async function runSimulation() {
   if (isRunning) return;
   const parsed = generationsInput.valueAsNumber;
-  if (!Number.isFinite(parsed) || parsed < 1) return;
+  if (!Number.isSafeInteger(parsed) || parsed < 1) {
+    generationsInput.setCustomValidity(`Enter a whole number from 1 to ${Number.MAX_SAFE_INTEGER.toLocaleString()}.`);
+    generationsInput.reportValidity();
+    return;
+  }
+  generationsInput.setCustomValidity("");
   const cullChance = cullChanceInput.valueAsNumber;
   if (!Number.isFinite(cullChance) || cullChance < 0 || cullChance > MAX_ENVIRONMENTAL_CHANCE) {
     cullChanceInput.setCustomValidity("Enter a percentage from 0 to 0.10.");
@@ -411,6 +416,7 @@ function clearGrid() {
   renderGrid();
 }
 
+generationsInput.addEventListener("input", () => generationsInput.setCustomValidity(""));
 runBtn.addEventListener("click", runSimulation);
 stopBtn.addEventListener("click", stopSimulation);
 clearBtn.addEventListener("click", clearGrid);
